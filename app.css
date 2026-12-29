@@ -51,8 +51,12 @@ mark{background:#FFF1C9;color:#16171B;border-radius:2px}
 .xl{border-collapse:collapse;table-layout:fixed;font:13px Arial,Helvetica,sans-serif;color:#111}.xl td{padding:1px 3px;overflow:hidden;white-space:pre;vertical-align:bottom;word-break:break-word;border:0}
 .wd{font:15px/1.4 Arial,Helvetica,sans-serif;color:#111}.wd p{margin:0 0 5px}.wd .h{font-weight:700;margin-top:10px}.wd table{border-collapse:collapse;width:100%;margin:6px 0}.wd td{border:1px solid #888;padding:3px 5px;vertical-align:top}.wd img{height:auto}.wd .tb{display:inline-block;border:1px solid #888;padding:3px 5px}
 
+.star{color:#FFE9A8}#mnote{display:none;background:#FFF7C4;color:#1A1B20;padding:6px 12px;font-size:13.5px}.dueline{margin:0 0 8px}
+.post{color:#1A1B20;border-radius:6px;padding:10px 12px;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere}.post small{display:block;opacity:.7;margin-top:4px}.dot{width:44px;border:2px solid transparent}.dot.on{border-color:#8CC4F2}
+.tel{display:inline-block;margin:7px 10px 0 0;padding:7px 13px;border-radius:6px;background:#D9ECFB;color:#16171B;text-decoration:none}.pre{white-space:pre-wrap;overflow-wrap:anywhere}.cut{max-height:130px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.photos.big>div{width:calc(50% - 6px);margin:0 6px 10px 0}.photos.big img{width:100%;margin:0}.photos small,.line small,.talk small{display:block;color:#B9BAC4;font-size:12.5px}.talk{border-top:1px solid #2B2D35}.talk:first-of-type{border-top:0}.talk b,.w5{font-weight:500}.plan{border-top:1px solid #2B2D35}.plan .much{display:none;margin-top:5px}.plan.on .much{display:block}.plan:first-of-type{border-top:0}
+
 /* iPhone: room for the island and the bar at the bottom, the letters of the phone, and nothing that zooms by itself */
 html,body{font-family:-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}body{position:fixed;inset:0;height:auto;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none}
 #top{padding-top:env(safe-area-inset-top)}#nav{padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 10px))}#nav button{font-family:inherit}#main{-webkit-overflow-scrolling:touch}#over .box{padding-bottom:calc(20px + env(safe-area-inset-bottom))}#toast{bottom:calc(74px + env(safe-area-inset-bottom))}
 input,textarea,select{font-size:16px;-webkit-user-select:text;user-select:text}img{-webkit-touch-callout:none}
-[data-a="scanto1"],[data-a="scanfor"],[data-a="scanto"],[data-a="goscan"]{display:none}

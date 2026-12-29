@@ -1,4 +1,5 @@
 'use strict';
+importScripts('paper.js');
 // ---- The slow work, away from the screen: taking files in from the stick, counting them, and searching the text of the manuals
 const FILE=/^(?:new-)?[0-9a-f]{12} [^\/\\]+$/,LIST=/^m-\d{8}-\d{6}-[0-9a-f]{12}\.json$/,MAGIC='SHIPSYNC1\n',END='SHIPEND\n';
 let searchNo=0,stop=false;const say=(ev,d)=>postMessage({ev,d}),utf=new TextDecoder();
@@ -67,6 +68,16 @@ async function add(token,items){
   stop=false;const out=[];try{const all=Math.max(1,items.reduce((s,x)=>s+x.B.size,0));let done=0;for(const x of items){const d=await dir('new');try{await write(d,x.N,x.B,n=>{done+=n;say('copying',{Token:token,Part:Math.floor(100*done/all)})})}catch(e){await drop(d,x.N);throw e}out.push({N:x.N,S:x.B.size})}say('added',{Token:token,Files:out})}
   catch(e){for(const f of out)await drop(await dir('new'),f.N);say('added',{Token:token,Error:e.message||String(e)})}
 }
+// ---- Scans: raw.jpg is the picture just taken, p-<time>-<width>x<height>.jpg are the finished pages
+const canvas=(w,h)=>{const c=new OffscreenCanvas(w,h);return[c,c.getContext('2d',{willReadFrequently:true})]};
+async function points(b,most){const m=await createImageBitmap(b),k=Math.min(1,most/Math.max(m.width,m.height)),w=Math.max(1,Math.round(m.width*k)),h=Math.max(1,Math.round(m.height*k)),[c,g]=canvas(w,h);g.drawImage(m,0,0,w,h);m.close();const px=g.getImageData(0,0,w,h).data;c.width=c.height=1;return{px,w,h}}
+async function shot(blob){stop=false;try{const p=await points(blob,420),c=Paper.corners(p.px,p.w,p.h);await write(await dir('scan'),'raw.jpg',blob);say('shot',{At:Date.now(),C:c})}catch(e){say('failed',{Text:'The picture could not be kept: '+(e.message||e)})}}
+async function page(c,mode,quarter){
+  stop=false;try{const d=await dir('scan'),p=await points(await(await d.getFileHandle('raw.jpg')).getFile(),3300),at=c.map((v,i)=>Math.max(0,Math.min(1,v))*(i%2?p.h:p.w));if(!Paper.round(at))throw Error('the four corners cross each other. Move them again');
+    let [w,h]=Paper.size(at,2340,mode!=='Photo'),o=Paper.straight(p.px,p.w,p.h,at,w,h);p.px=null;Paper.clean(o,w,h,mode);o=Paper.turn(o,w,h,quarter);if(quarter%2)[w,h]=[h,w];
+    const [k,g]=canvas(w,h);g.putImageData(new ImageData(o,w,h),0,0);const b=await k.convertToBlob({type:'image/jpeg',quality:.78}),n='p-'+Date.now()+'-'+w+'x'+h+'.jpg';try{await write(d,n,b)}catch(e){await drop(d,n);throw e}await drop(d,'raw.jpg');say('kept',{N:n})}
+  catch(e){say('kept',{Error:e.message||String(e)})}
+}
 let line=Promise.resolve();
 onmessage=e=>{const m=e.data;if(m.do==='stop'){stop=true;return}if(m.do==='search'){searchNo=m.no;if(m.list)search(m.no,m.q,m.list);return}
-  line=line.then(()=>m.do==='take'?take(m.files):m.do==='check'?check(m.name,m.keep):m.do==='add'?add(m.token,m.items):m.do==='drop'?dir('new').then(d=>drop(d,m.n)):0).catch(()=>{})};
+  line=line.then(()=>m.do==='take'?take(m.files):m.do==='check'?check(m.name,m.keep):m.do==='add'?add(m.token,m.items):m.do==='drop'?dir('new').then(d=>drop(d,m.n)):m.do==='shot'?shot(m.blob):m.do==='page'?page(m.c,m.mode,m.quarter):m.do==='wipe'?dir('scan').then(async d=>{for(const n of m.list)await drop(d,n)}):0).catch(()=>{})};
